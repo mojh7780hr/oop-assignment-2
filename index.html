@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OOP Polymorphism Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .node-card {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .node-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-12 font-sans">
+
+    <h1 class="text-3xl font-bold mb-2">스타트업 직원 관리 구조</h1>
+    <p class="text-gray-600 mb-8">클래스 카드를 클릭하여 다형성(Polymorphism) 동작을 확인하세요.</p>
+
+    <div class="flex flex-col items-center w-full max-w-4xl">
+        
+        <div onclick="showOutput('base')" class="node-card bg-blue-500 text-white p-6 rounded-xl w-64 text-center shadow-md mb-4 border-4 border-blue-600">
+            <p class="text-sm font-semibold opacity-80">Base Class</p>
+            <h2 class="text-xl font-bold mt-1">StartupEmployee</h2>
+        </div>
+
+        <div class="h-10 w-0.5 bg-gray-400 mb-4"></div>
+        <div class="w-96 h-0.5 bg-gray-400 flex justify-between">
+            <div class="h-6 w-0.5 bg-gray-400 -mt-0"></div>
+            <div class="h-6 w-0.5 bg-gray-400 -mt-0"></div>
+        </div>
+
+        <div class="flex gap-20 mt-4">
+            <div onclick="showOutput('developer')" class="node-card bg-green-500 text-white p-6 rounded-xl w-64 text-center shadow-md border-4 border-green-600">
+                <p class="text-sm font-semibold opacity-80">Derived Class</p>
+                <h2 class="text-xl font-bold mt-1">Developer</h2>
+                <p class="text-xs mt-2 bg-green-700 rounded p-1">Instance: AJS (Python)</p>
+            </div>
+
+            <div onclick="showOutput('marketer')" class="node-card bg-purple-500 text-white p-6 rounded-xl w-64 text-center shadow-md border-4 border-purple-600">
+                <p class="text-sm font-semibold opacity-80">Derived Class</p>
+                <h2 class="text-xl font-bold mt-1">Marketer</h2>
+                <p class="text-xs mt-2 bg-purple-700 rounded p-1">Instance: SJA ($50000)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-12 w-full max-w-2xl">
+        <h3 class="text-lg font-semibold mb-3 text-gray-700">실행 결과 (Terminal Output)</h3>
+        <div id="terminal" class="bg-gray-900 text-green-400 p-6 rounded-lg font-mono text-sm min-h-[120px] shadow-inner whitespace-pre-line">
+            대기 중... 클래스 노드를 클릭하세요.
+        </div>
+    </div>
+
+    <script>
+        // 1. OOP 클래스 정의 (파이썬 코드 -> JS로 변환)
+        class StartupEmployee {
+            constructor(name, department, base_salary) {
+                this.name = name;
+                this.department = department;
+                this.base_salary = base_salary;
+            }
+            work() {
+                return `[${this.department}] ${this.name}님이 기본 업무를 수행합니다.`;
+            }
+            getPaid() {
+                return `${this.name}님의 이번 달 기본급 $${this.base_salary}가 지급되었습니다.`;
+            }
+        }
+
+        class Developer extends StartupEmployee {
+            constructor(name, base_salary, tech_stack) {
+                super(name, "Engineering", base_salary);
+                this.tech_stack = tech_stack;
+            }
+            // 메서드 오버라이딩 (다형성)
+            work() {
+                return `[Engineering] ${this.name}님이 ${this.tech_stack}를 사용하여 서비스를 개발하고 있습니다.`;
+            }
+        }
+
+        class Marketer extends StartupEmployee {
+            constructor(name, base_salary, campaign_budget) {
+                super(name, "Marketing", base_salary);
+                this.campaign_budget = campaign_budget;
+            }
+            // 메서드 오버라이딩 (다형성)
+            work() {
+                return `[Marketing] ${this.name}님이 $${this.campaign_budget}의 예산으로 마케팅 투자를 진행 중입니다.`;
+            }
+        }
+
+        // 2. 인스턴스 생성
+        const baseEmp = new StartupEmployee("직원A", "General", 5000);
+        const dev = new Developer("AJS", 8000, "Python");
+        const marketer = new Marketer("SJA", 7000, 50000);
+
+        // 3. 클릭 이벤트 로직 (화면 출력)
+        const terminal = document.getElementById('terminal');
+
+        function showOutput(type) {
+            let output = "";
+            let targetObj;
+
+            if (type === 'base') targetObj = baseEmp;
+            else if (type === 'developer') targetObj = dev;
+            else if (type === 'marketer') targetObj = marketer;
+
+            // 다형성이 적용된 work() 및 부모의 getPaid() 호출
+            output += `> ${targetObj.constructor.name}.work() 호출됨\n`;
+            output += `${targetObj.work()}\n\n`;
+            output += `> ${targetObj.constructor.name}.getPaid() 호출됨\n`;
+            output += `${targetObj.getPaid()}`;
+
+            terminal.textContent = output;
+            
+            // 시각적 피드백 효과
+            terminal.classList.remove('text-green-400');
+            terminal.classList.add('text-yellow-400');
+            setTimeout(() => {
+                terminal.classList.remove('text-yellow-400');
+                terminal.classList.add('text-green-400');
+            }, 100);
+        }
+    </script>
+</body>
+</html>
